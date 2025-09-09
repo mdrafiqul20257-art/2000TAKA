@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Referral System</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .hidden { display: none; }
+    .box { padding: 15px; margin: 15px; border: 1px solid #ccc; border-radius: 8px; }
+    button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<h2>🎁 রেফারেল সিস্টেম</h2>
+
+<!-- Step 1: Subscribe Section -->
+<div id="subscribeBox" class="box">
+  <p>👉 প্রথমে আমাদের <b>YouTube Channel</b> সাবস্ক্রাইব করুন:</p>
+  <button onclick="openYouTube()">Subscribe</button>
+</div>
+
+<!-- Step 2: Referral Section -->
+<div id="referralBox" class="box hidden">
+  <p> ৩৩ জন কে রেফার করলেই পাচ্ছেন ২০০০ টাকা
+আপনি ৩৩ জন কে লিংক শেয়ার করেন 
+তার পর আপনার সাথে কন্টাক্ট করার অপশন আসবো 
+সেখানে আইডি বা মোবাইল নাম্বার দিবেন ধন্যবাদ 😘
+  <p>আপনার User ID: <span id="userId"></span></p>
+  <p>Referral Link: <input type="text" id="refLink" readonly style="width:300px;"></p>
+  <button onclick="copyLink()">Copy Link</button>
+  <p>আপনার Referral Count: <span id="refCount">0</span></p>
+</div>
+
+<!-- Step 3: Unlock Form -->
+<div id="formBox" class="box hidden">
+  <h3>✅ ফর্ম আনলক হয়েছে!</h3>
+  <form>
+    <input type="text" placeholder="আপনার নাম" required><br><br>
+    <input type="text" placeholder="মোবাইল নাম্বার" required><br><br>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+// -----------------------------
+// STEP 1: SUBSCRIBE CHECK
+// -----------------------------
+function openYouTube() {
+  // ইউজার YouTube এ যাবে
+  window.open("https://youtube.com/@mobilegaming-8?si=o9aPyCwIwkXNNm86", "_blank");
+  // এরপর রেফারেল বক্স দেখাবে
+  document.getElementById("subscribeBox").classList.add("hidden");
+  document.getElementById("referralBox").classList.remove("hidden");
+}
+
+// -----------------------------
+// STEP 2: REFERRAL SYSTEM
+// -----------------------------
+let userId = localStorage.getItem("userId");
+if (!userId) {
+  userId = "user_" + Math.random().toString(36).substring(2, 10);
+  localStorage.setItem("userId", userId);
+  localStorage.setItem("refCount", 0);
+}
+let refCount = parseInt(localStorage.getItem("refCount")) || 0;
+
+// Show data
+document.getElementById("userId").innerText = userId;
+document.getElementById("refCount").innerText = refCount;
+document.getElementById("refLink").value = window.location.origin + window.location.pathname + "?ref=" + userId;
+
+// Copy link function
+function copyLink() {
+  let copyText = document.getElementById("refLink");
+  copyText.select();
+  document.execCommand("copy");
+  alert("লিঙ্ক কপি হয়েছে!");
+}
+
+// Referral Check
+const urlParams = new URLSearchParams(window.location.search);
+const ref = urlParams.get("ref");
+if (ref && ref !== userId) {
+  // এখানে সার্ভার থাকলে refCount মূল ইউজারের জন্য বাড়ানো হবে
+  // ডেমো হিসেবে শুধু নিজের localStorage এ রাখছি
+  let count = parseInt(localStorage.getItem("refCount")) || 0;
+  count++;
+  localStorage.setItem("refCount", count);
+  document.getElementById("refCount").innerText = count;
+}
+
+// -----------------------------
+// STEP 3: UNLOCK FORM
+// -----------------------------
+if (refCount >= 33) {
+  document.getElementById("formBox").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
